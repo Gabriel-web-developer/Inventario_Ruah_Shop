@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>App Inventario Ruah</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Inventario de camisetas</p>
+          <h1>Ruah Stock Room</h1>
+          <p class="hero-copy">Panel local para administrar camisetas de fútbol con login, dashboard, detalle por equipo, alertas de stock y CRUD simulado.</p>
+        </div>
+        <div class="status-card" id="session-card">
+          <span class="status-dot"></span>
+          <div>
+            <strong id="session-title">Sesión pendiente</strong>
+            <p id="session-subtitle">Inicia sesión con el admin único para continuar.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel auth-panel" id="login-panel">
+        <form id="login-form" class="auth-form">
+          <label>
+            Usuario
+            <input type="text" name="username" value="" required />
+          </label>
+          <label>
+            Contraseña
+            <input type="password" name="password" value="" required />
+          </label>
+          <button type="submit" class="button primary">Entrar</button>
+        </form>
+        
+      </section>
+
+      <section class="dashboard hidden" id="dashboard">
+        <div class="summary-grid">
+          <article class="metric-card accent">
+            <span>Total inventario</span>
+            <strong id="total-stock">0</strong>
+          </article>
+          <article class="metric-card">
+            <span>Umbral alerta</span>
+            <strong id="threshold">0</strong>
+          </article>
+          <article class="metric-card">
+            <span>Equipos</span>
+            <strong id="team-count">0</strong>
+          </article>
+        </div>
+
+        <section class="panel tools-bar">
+          <label class="search-box">
+            <span>Buscar jugador</span>
+            <input type="search" id="search-input" placeholder="Ej. Messi" />
+          </label>
+          <div class="toolbar-actions">
+            <button class="button ghost" id="clear-search-button" type="button">Limpiar</button>
+            <button class="button ghost" id="refresh-button" type="button">Actualizar</button>
+            <button class="button primary" id="new-button" type="button">Nueva camiseta</button>
+            <button class="button primary" id="dispatch-button" type="button">Nuevo despacho</button>
+            <button class="button ghost" id="logout-button" type="button">Salir</button>
+          </div>
+        </section>
+
+        <section class="workspace-shell">
+          <section class="panel detail-panel" id="detail-panel">
+            <div class="section-heading detail-heading">
+              <div>
+                <p class="eyebrow subtle">Detalle de equipo</p>
+                <h2 id="detail-title">Selecciona un equipo</h2>
+              </div>
+              <button class="button ghost hidden" id="back-button" type="button">Volver al dashboard</button>
+            </div>
+
+            <div id="detail-empty" class="empty-state">
+              <p>Haz clic en una tarjeta para ver camisetas, stock y acciones del equipo o selección.</p>
+            </div>
+
+            <div id="detail-content" class="detail-content hidden">
+              <div class="detail-hero">
+                <div>
+                  <span class="detail-pill" id="detail-pill"></span>
+                  <p id="detail-meta" class="detail-meta"></p>
+                </div>
+                <div class="detail-actions">
+                  <button class="button ghost" id="detail-new-button" type="button">Nueva camiseta</button>
+                </div>
+              </div>
+
+              <div class="table-wrap compact">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Jugador</th>
+                      <th>Dorsal</th>
+                      <th>Talla</th>
+                      <th>Stock</th>
+                      <th>Precio</th>
+                      <th>Alertas</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="detail-table"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel teams-panel">
+            <div class="section-heading">
+              <h2>Tarjetas por equipo</h2>
+              <p id="dashboard-hint"></p>
+            </div>
+            <div class="team-grid" id="team-grid"></div>
+          </section>
+        </section>
+
+        <section class="panel list-panel">
+          <div class="section-heading">
+            <h2>Inventario global</h2>
+            <p>CRUD simulado con estado local.</p>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Jugador</th>
+                  <th>Equipo</th>
+                  <th>Tipo</th>
+                  <th>Edición</th>
+                  <th>Talla</th>
+                  <th>Precio</th>
+                  <th>Stock</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="jersey-table"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel alert-panel">
+          <div class="section-heading">
+            <h2>Stock bajo</h2>
+          </div>
+          <div id="low-stock-list" class="stack-list"></div>
+        </section>
+      </section>
+    </main>
+
+    <dialog id="jersey-dialog" class="dialog-shell">
+      <form id="jersey-form" class="dialog-form">
+        <div class="section-heading modal-heading">
+          <div>
+            <p class="eyebrow subtle">Formulario</p>
+            <h3 id="dialog-title">Nueva camiseta</h3>
+          </div>
+          <p class="microcopy">Completa los campos mínimos para crear una camiseta.</p>
+        </div>
+        <input type="hidden" name="id" />
+        <div class="form-grid">
+          <label>Equipo<input name="equipo" required /></label>
+          <label>Categoría
+            <select name="categoria" required>
+              <option>Club</option>
+              <option>Selección</option>
+            </select>
+          </label>
+          <label>Edición<input name="edicion" required /></label>
+          <label>Jugador<input name="jugador" required /></label>
+          <label>Dorsal<input name="dorsal" required /></label>
+          <label>Talla<input name="talla" required /></label>
+          <label>Precio<input name="precio" type="number" step="0.01" min="0" required /></label>
+          <label>Stock<input name="stock" type="number" step="1" min="0" required /></label>
+        </div>
+        <div class="dialog-actions">
+          <button class="button ghost" type="button" id="dialog-close">Cancelar</button>
+          <button class="button primary" type="submit">Guardar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="dispatch-dialog" class="dialog-shell">
+      <div class="section-heading modal-heading">
+        <div>
+          <p class="eyebrow subtle">Despacho</p>
+          <h3 id="dispatch-title">Carrito de despacho</h3>
+        </div>
+        <p class="microcopy">Verifica cantidades y confirma para descontar del inventario.</p>
+      </div>
+
+      <div class="form-grid">
+        <div id="dispatch-items-container" class="table-wrap">
+          <table id="dispatch-table">
+            <thead>
+              <tr>
+                <th>Jugador</th>
+                <th>Dorsal</th>
+                <th>Talla</th>
+                <th>Cantidad</th>
+                <th>Precio</th>
+                <th>Subtotal</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="dispatch-items-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="dialog-actions">
+        <button class="button ghost" id="dispatch-close" type="button">Cancelar</button>
+        <button class="button ghost" id="dispatch-pdf" type="button">Generar PDF</button>
+        <button class="button primary" id="dispatch-confirm" type="button">Confirmar despacho</button>
+      </div>
+    </dialog>
+
+    <template id="team-card-template">
+      <article class="team-card">
+        <span class="team-name"></span>
+        <strong class="team-stock"></strong>
+        <small class="team-items"></small>
+      </article>
+    </template>
+
+    <template id="low-stock-template">
+      <article class="low-stock-item">
+        <div>
+          <strong class="player-name"></strong>
+          <p class="player-meta"></p>
+        </div>
+        <span class="stock-pill"></span>
+      </article>
+    </template>
+
+    <template id="detail-row-template">
+      <tr>
+        <td class="player-name"></td>
+        <td class="player-dorsal"></td>
+        <td class="player-size"></td>
+        <td class="player-stock"></td>
+        <td class="player-price"></td>
+        <td class="player-alert"></td>
+        <td class="row-actions"></td>
+      </tr>
+    </template>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.3/html2pdf.bundle.min.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
